@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>UP CLUB — Casino Style Color & Number Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05060a;
+    --card:#0f1724;
+    --glass: rgba(255,255,255,0.04);
+    --muted: #9aa7b2;
+    --neon-blue: #2fd6ff;
+    --neon-pink: #ff59c2;
+    --accent: linear-gradient(90deg,#26a6ff,#7be2ff);
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+  body{margin:0;min-height:100vh;background:
+    radial-gradient(1000px 600px at 10% 10%, rgba(40,80,120,0.06), transparent),
+    radial-gradient(800px 500px at 90% 90%, rgba(200,40,120,0.03), transparent),
+    var(--bg);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:24px}
+  .wrap{width:100%;max-width:1200px;display:grid;grid-template-columns:420px 1fr;gap:20px}
+
+  /* ---------- Left: Login / Preview ---------- */
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));border-radius:14px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden}
+  .login-box{display:flex;flex-direction:column;gap:14px}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{
+    width:56px;height:56px;border-radius:12px;background:
+      conic-gradient(from 120deg at 50% 50%, #ff7ab6, #7be2ff, #ffd36d);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#041023;box-shadow:0 6px 18px rgba(127,200,255,0.06);
+  }
+  h1{font-size:20px;margin:0}
+  p.lead{margin:0;color:var(--muted);font-size:13px}
+
+  .preview-card{
+    margin-top:10px;border-radius:10px;overflow:hidden;height:420px;position:relative;
+    border:1px solid rgba(255,255,255,0.03)
+  }
+  /* User provided login image */
+  .preview-bg{
+    position:absolute;inset:0;background-size:cover;background-position:center;
+    filter:brightness(0.66) contrast(1.05);transform-origin:center;
+  }
+  .overlay-glass{position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.35));display:flex;flex-direction:column;justify-content:flex-end;padding:18px;gap:8px}
+  .overlay-glass .title{font-weight:700;font-size:18px}
+  .overlay-glass .sub{color:var(--muted);font-size:13px}
+
+  /* fake avatars / social */
+  .avatars{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#fff, #ddd);display:inline-flex;align-items:center;justify-content:center;color:#001;box-shadow:0 8px 18px rgba(0,0,0,0.6)}
+  .avatar svg{width:22px;height:22px;opacity:0.95}
+
+  /* ---------- Right: Game UI ---------- */
+  .game-panel{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:14px;position:relative}
+  .topbar{display:flex;align-items:center;gap:12px}
+  .jackpot{
+    flex:1;padding:12px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:inset 0 1px 0 rgba(255,255,255,0.02)
+  }
+  .jackpot .label{font-size:13px;color:var(--muted)}
+  .jackpot .amount{font-weight:800;font-size:20px;margin-top:6px}
+
+  .controls{display:flex;gap:12px;align-items:center}
+  .balance-card{padding:10px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));min-width:170px}
+  .balance-card .muted{font-size:13px;color:var(--muted)}
+  .balance-card .bal{font-weight:800;font-size:18px;margin-top:6px}
+
+  .timer{
+    padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#111826, #07111a);
+    display:flex;flex-direction:column;align-items:center;min-width:140px;box-shadow:0 6px 18px rgba(0,0,0,0.5)
+  }
+  .timer .time{font-size:20px;font-weight:800}
+  .timer .small{font-size:12px;color:var(--muted)}
+
+  /* main game area */
+  .main-game{display:grid;grid-template-columns:1fr 360px;gap:16px;margin-top:8px}
+  .play-area{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));padding:14px;border-radius:12px;min-height:360px}
+  .pick-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .colorBtn{
+    flex:1;padding:16px;border-radius:10px;border:none;font-weight:800;cursor:pointer;min-width:100px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5), 0 0 18px rgba(0,0,0,0.12);
+    color:#031827;letter-spacing:0.6px;font-size:15px;
+  }
+  .color-red{background:linear-gradient(180deg,#ff7b7b,#e64545);color:#fff}
+  .color-green{background:linear-gradient(180deg,#7bf08f,#2fa84f);color:#01220c}
+  .color-blue{background:linear-gradient(180deg,#9ed8ff,#2f9bff);color:#021633}
+
+  /* number picker */
+  .number-picker{margin-top:12px;display:flex;gap:8px;align-items:center}
+  .number-input{width:120px;padding:10px;border-radius:10px;border:none;background:var(--glass);font-weight:700;font-size:16px;color:#fff}
+  .bets-list{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    padding:8px 10px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    border:1px solid rgba(255,255,255,0.03);font-weight:700;cursor:pointer;
+  }
+
+  /* right column - result + history */
+  .side-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));padding:14px;border-radius:12px;min-height:360px}
+  .result-big{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02));min-height:140px}
+  .result-number{font-size:44px;font-weight:900;letter-spacing:2px;margin-top:8px}
+  .result-color{padding:6px 12px;border-radius:999px;font-weight:800;margin-top:8px}
+
+  .history{margin-top:12px;max-height:160px;overflow:auto}
+  .histItem{display:flex;align-items:center;justify-content:space-between;padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:13px}
+  .hist-left{display:flex;gap:10px;align-items:center}
+  .win{color:#7bf08f;font-weight:800}
+  .lose{color:#ff7b7b;font-weight:800}
+
+  /* confetti / win glow */
+  .win-effect{
+    position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
+  }
+  .win-effect.show{opacity:1}
+  .glow-win{position:absolute;left:50%;transform:translateX(-50%);top:20px;padding:8px 18px;border-radius:999px;background:linear-gradient(90deg,#ff9bd7,#87eaff);color:#001;font-weight:900;box-shadow:0 10px 50px rgba(60,200,255,0.12)}
+
+  /* small responsive */
+  @media(max-width:1100px){
+    .wrap{grid-template-columns:1fr;max-width:920px}
+    .main-game{grid-template-columns:1fr;gap:12px}
+    .side-card{order:2}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- LEFT: Login preview + small login panel -->
+    <div class="panel">
+      <div class="login-box">
+        <div class="brand">
+          <div class="logo">UC</div>
+          <div>
+            <h1>UP CLUB</h1>
+            <p class="lead">Casino-style Color & Number Demo — frontend-only</p>
+          </div>
+        </div>
+
+        <div class="preview-card" aria-hidden="true">
+          <!-- user image set here (from your ibb.co direct link) -->
+          <div class="preview-bg" id="previewBg" 
+               style="background-image:url('https://i.ibb.co/2c0FCmD/9005540356.jpg')"></div>
+
+          <div class="overlay-glass">
+            <div class="title">Welcome — Demo Access</div>
+            <div class="sub">Use any username / password. This is a fake demo UI for practice only.</div>
+            <div class="avatars" style="margin-top:8px">
+              <!-- fake avatars (inline SVGs) -->
+              <div class="avatar"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="3" fill="#041023"/><path d="M4 20c0-3.3 2.7-6 6-6h4c3.3 0 6 2.7 6 6" fill="#041023"/></svg></div>
+              <div class="avatar"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="3" fill="#041023"/></svg></div>
+              <div class="avatar"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5z" fill="#041023"/></svg></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- login small form -->
+        <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
+          <input id="loginUser" placeholder="Username" style="flex:1;padding:10px;border-radius:10px;border:none;background:var(--glass);color:#fff" />
+          <input id="loginPass" placeholder="Password" style="width:140px;padding:10px;border-radius:10px;border:none;background:var(--glass);color:#fff" />
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="loginBalance" type="number" value="1000" min="0" style="width:120px;padding:10px;border-radius:10px;border:none;background:var(--glass);color:#fff" />
+          <button id="btnStart" style="padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#012434;font-weight:800;cursor:pointer">Start Demo</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Tip: This demo stores nothing. All client-side only.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Game panel -->
+    <div class="panel game-panel" id="gamePanel" style="display:none;">
+
+      <div class="topbar">
+        <div class="jackpot">
+          <div class="label">Daily Jackpot (mock)</div>
+          <div class="amount" id="jackpotAmt">₹ 99,999</div>
+        </div>
+
+        <div class="controls">
+          <div class="balance-card">
+            <div class="muted">Balance</div>
+            <div class="bal">₹ <span id="balanceVal">0.00</span></div>
+          </div>
+          <div class="timer">
+            <div class="time" id="timerVal">30</div>
+            <div class="small">Next round in</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-game">
+
+        <!-- Play area -->
+        <div class="play-area">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800;font-size:18px">Place your bet</div>
+            <div style="color:var(--muted);font-size:13px">Payout: Color 2x | Exact number 50x (demo)</div>
+          </div>
+
+          <!-- Color buttons -->
+          <div class="pick-row" style="margin-top:12px">
+            <button class="colorBtn color-red" onclick="selectColor('RED')">RED</button>
+            <button class="colorBtn color-green" onclick="selectColor('GREEN')">GREEN</button>
+            <button class="colorBtn color-blue" onclick="selectColor('BLUE')">BLUE</button>
+          </div>
+
+          <!-- Number picker & bet -->
+          <div class="number-picker">
+            <input id="pickNumber" class="number-input" type="number" min="0" max="99" value="7" />
+            <input id="betAmount" class="number-input" type="number" min="1" value="50" style="width:120px" />
+            <button style="padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(90deg,#ffd36d,#ff9bd7);font-weight:800;cursor:pointer" onclick="quickBet()">Place Bet</button>
+          </div>
+
+          <!-- quick chips -->
+          <div class="bets-list">
+            <div class="chip" onclick="setBet(10)">₹10</div>
+            <div class="chip" onclick="setBet(50)">₹50</div>
+            <div class="chip" onclick="setBet(100)">₹100</div>
+            <div class="chip" onclick="setBet(500)">₹500</div>
+            <div class="chip" onclick="setBet(1000)">₹1000</div>
+          </div>
+
+          <div style="margin-top:12px;color:var(--muted);font-size:13px">
+            Your picks: <span id="selectedPicks">None</span>
+          </div>
+
+          <div style="margin-top:16px">
+            <small style="color:var(--muted)">Recent draws (demo):</small>
+            <div id="recentDraws" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"></div>
+          </div>
+        </div>
+
+        <!-- Side: Result & history -->
+        <div class="side-card">
+          <div class="result-big">
+            <div class="muted">Last Round Result</div>
+            <div class="result-number" id="lastNumber">--</div>
+            <div id="lastColor" class="result-color muted" style="margin-top:8px;border:1px solid rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px">—</div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:space-between">
+            <div style="font-weight:800">Round History</div>
+            <div style="color:var(--muted);font-size:13px">Showing last 12</div>
+          </div>
+
+          <div class="history" id="historyList"></div>
+        </div>
+
+      </div>
+
+      <!-- win effect -->
+      <div class="win-effect" id="winEffect">
+        <div class="glow-win" id="glowText" style="display:none">YOU WON!</div>
+      </div>
+
+    </div>
+
+  </div>
+
+<script>
+/* ---------- Demo logic (client-side only) ---------- */
+const startBtn = document.getElementById('btnStart');
+const gamePanel = document.getElementById('gamePanel');
+const balanceVal = document.getElementById('balanceVal');
+const loginUser = document.getElementById('loginUser');
+const loginPass = document.getElementById('loginPass');
+const loginBalance = document.getElementById('loginBalance');
+const timerVal = document.getElementById('timerVal');
+const recentDraws = document.getElementById('recentDraws');
+const lastNumber = document.getElementById('lastNumber');
+const lastColor = document.getElementById('lastColor');
+const historyList = document.getElementById('historyList');
+const selectedPicks = document.getElementById('selectedPicks');
+const previewBg = document.getElementById('previewBg');
+const winEffect = document.getElementById('winEffect');
+const glowText = document.getElementById('glowText');
+
+let balance = 0;
+let picks = []; // array of bet objects {type:'color'|'number',value,bet}
+let timer = 30;
+let roundInterval = null;
+let recent = []; // store last draws
+
+// initialize preview bg already set to your ibb image
+
+startBtn.addEventListener('click', () => {
+  const u = (loginUser.value || 'Player').trim();
+  const p = loginPass.value || 'pass';
+  balance = Number(loginBalance.value) || 0;
+  if(!u){ alert('Enter username'); return; }
+  // show panel
+  gamePanel.style.display = 'block';
+  document.querySelector('.panel').scrollIntoView({behavior:'smooth'});
+  balanceVal.innerText = balance.toFixed(2);
+  startRoundTimer();
+  // populate recent draws with fake entries
+  seedRecentDraws();
+});
+
+/* ---------- UI helpers ---------- */
+function setBet(x){
+  document.getElementById('betAmount').value = x;
+}
+function selectColor(color){
+  // toggle color pick
+  // keep as a color pick; can add multiple picks by number
+  const exists = picks.find(p => p.type === 'color');
+  if(exists){
+    // replace
+    exists.value = color;
+    exists.bet = Number(document.getElementById('betAmount').value) || exists.bet;
+  } else {
+    picks.push({type:'color', value: color, bet: Number(document.getElementById('betAmount').value)||50});
+  }
+  refreshSelected();
+}
+function quickBet(){
+  const num = Number(document.getElementById('pickNumber').value);
+  const bet = Number(document.getElementById('betAmount').value);
+  if(isNaN(num) || num < 0 || num > 99){ alert('Number 0–99 chuno'); return; }
+  if(bet <= 0){ alert('Sahi bet daalo'); return; }
+  // add a number bet
+  picks.push({type:'number', value: num, bet});
+  refreshSelected();
+}
+function refreshSelected(){
+  if(picks.length === 0){ selectedPicks.innerText = 'None'; return; }
+  selectedPicks.innerHTML = picks.map(p => {
+    if(p.type === 'color') return `<span style="padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.02)">${p.type.toUpperCase()}: ${p.value} (₹${p.bet})</span>`;
+    return `<span style="padding:4px 8px;border-radius:8px;background:rgba(255,255,255,0.02)">${p.type.toUpperCase()}: ${p.value} (₹${p.bet})</span>`;
+  }).join(' ');
+}
+
+/* ---------- RNG & draw ---------- */
+function secureRandomInt(max){
+  const arr = new Uint32Array(1);
+  window.crypto.getRandomValues(arr);
+  return arr[0] % max;
+}
+function drawRound(){
+  // pick random number 0..99 and color based on number parity or range (for demo)
+  const number = secureRandomInt(100); // 0..99
+  // color mapping simple: 0-32 RED, 33-65 GREEN, 66-99 BLUE (demo)
+  let color = 'RED';
+  if(number >= 66) color = 'BLUE';
+  else if(number >= 33) color = 'GREEN';
+  // save to recent
+  recent.unshift({number, color, time: new Date().toLocaleTimeString()});
+  if(recent.length > 12) recent.pop();
+  updateRecentUI();
+  // show main result
+  lastNumber.innerText = number.toString().padStart(2,'0');
+  lastColor.innerText = color;
+  lastColor.style.background = (color === 'RED') ? 'linear-gradient(180deg,#ff7b7b,#e64545)' : (color === 'GREEN') ? 'linear-gradient(180deg,#7bf08f,#2fa84f)' : 'linear-gradient(180deg,#9ed8ff,#2f9bff)';
+  lastColor.style.color = (color === 'GREEN') ? '#052111' : '#021633';
+  // evaluate picks
+  evaluatePicks(number, color);
+}
+
+function evaluatePicks(number, color){
+  if(picks.length === 0) return;
+  // evaluate each pick and update balance
+  for(const p of picks){
+    if(p.type === 'color'){
+      if(p.value === color){
+        const win = p.bet * 2; // demo 2x
+        balance += win;
+        showHistory(true, `Color ${p.value} ✅`, p.bet, win, number, color);
+        showWinEffect();
+      } else {
+        // already deducted? we haven't deducted yet — so deduct now
+        balance -= p.bet;
+        showHistory(false, `Color ${p.value} ✖`, p.bet, 0, number, color);
+      }
+    } else if(p.type === 'number'){
+      if(p.value === number){
+        const win = p.bet * 50; // demo 50x for exact number
+        balance += win;
+        showHistory(true, `Number ${p.value} ✅`, p.bet, win, number, color);
+        showWinEffect();
+      } else {
+        balance -= p.bet;
+        showHistory(false, `Number ${p.value} ✖`, p.bet, 0, number, color);
+      }
+    }
+  }
+  // clamp
+  if(balance < 0) balance = 0;
+  balanceVal.innerText = balance.toFixed(2);
+  // clear picks after round
+  picks = [];
+  refreshSelected();
+}
+
+/* ---------- Round timer ---------- */
+function startRoundTimer(){
+  timer = 30;
+  timerVal.innerText = timer;
+  if(roundInterval) clearInterval(roundInterval);
+  roundInterval = setInterval(() => {
+    timer--;
+    if(timer <= 0){
+      // draw now
+      drawRound();
+      timer = 30; // reset
+    }
+    timerVal.innerText = timer;
+  }, 1000);
+}
+
+/* ---------- UI: recent history ---------- */
+function updateRecentUI(){
+  recentDraws.innerHTML = recent.map(r => {
+    const colorBadge = (r.color === 'RED') ? '#ff6b6b' : (r.color === 'GREEN') ? '#7bf08f' : '#6fb7ff';
+    return `<div style="min-width:72px;padding:8px;border-radius:10px;background:rgba(255,255,255,0.02);text-align:center">
+      <div style="font-weight:800">${r.number}</div>
+      <div style="margin-top:6px;font-size:12px">${r.time}</div>
+      <div style="height:8px;margin-top:8px;border-radius:999px;background:${colorBadge}"></div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- history log ---------- */
+function showHistory(win, label, bet, payout, drawnNumber, drawnColor){
+  const div = document.createElement('div');
+  div.className = 'histItem';
+  div.innerHTML = `<div class="hist-left">
+    <div style="width:12px;height:12px;border-radius:50%;background:${win? 'linear-gradient(90deg,#7bf08f,#2fb64b)':'linear-gradient(90deg,#ff9b9b,#e64a4a)'}"></div>
+    <div>
+      <div style="font-weight:700">${label}</div>
+      <div style="font-size:12px;color:var(--muted)">Draw: ${drawnNumber} • ${drawnColor}</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-weight:800">${win? '<span class=\"win\">+'+payout+'</span>':'<span class=\"lose\">-'+bet+'</span>'}</div>
+    <div style="font-size:12px;color:var(--muted)">Bet ₹${bet}</div>
+  </div>`;
+  historyList.prepend(div);
+  // keep only last 50
+  while(historyList.children.length > 50) historyList.removeChild(historyList.lastChild);
+}
+
+/* ---------- confetti/win effect ---------- */
+function showWinEffect(){
+  glowText.style.display = 'block';
+  winEffect.classList.add('show');
+  setTimeout(() => {
+    winEffect.classList.remove('show');
+    glowText.style.display = 'none';
+  }, 2200);
+}
+
+/* ---------- seed recent fake draws ---------- */
+function seedRecentDraws(){
+  recent = [];
+  for(let i=0;i<6;i++){
+    const num = Math.floor(Math.random()*100);
+    const color = (num>=66)?'BLUE':(num>=33)?'GREEN':'RED';
+    recent.push({number:num,color,time:new Date(Date.now()-(i*60000)).toLocaleTimeString()});
+  }
+  updateRecentUI();
+}
+
+/* ---------- small safety: prevent negative balance on quick repeated bets ---------- */
+function safeNumber(n){ return isFinite(n)?Number(n):0; }
+
+/* Allow pressing Enter to start */
+document.getElementById('loginPass').addEventListener('keypress', (e)=> {
+  if(e.key === 'Enter') startBtn.click();
+});
+
+</script>
+</body>
+</html>
